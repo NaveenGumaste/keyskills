@@ -9,7 +9,7 @@ Pick classes from Phase 1. Split a large target into request framing and cache p
 ## Core discipline (include in every agent prompt for this domain)
 
 ```
-- Framing and cache findings require two interpretations of the same request, response, or key. Name both components and the exact normalized value on each side.
+- For framing and cache discrepancies, name both components and the exact normalized value on each side. For identity cache reuse, require evidence that account B receives account A's private response at the same URL and cache key; divergent parsing or keys are not required.
 - For every credential, find the signature or secret verification and every binding required for its role: issuer, audience, origin, RP, client, session, principal, resource, assurance, expiry, and one-time state.
 - Host, Forwarded, X-Forwarded-*, Origin, Referer, redirect targets, callback state, and request-derived URLs are trust decisions. Trace each to the affected identity or response.
 - A missing header, cookie attribute, MFA prompt, or rate limit is not a finding alone. Require an accepted invalid request, cross-principal impact, assurance downgrade, or credential disclosure.
