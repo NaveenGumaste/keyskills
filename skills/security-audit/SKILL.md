@@ -50,6 +50,7 @@ In full audit mode, resolve these values before reconnaissance:
 - **Repo name**: a stable repository identifier from the directory or local Git remote.
 - **Output directory**: a new writable directory outside the target, defaulting to `~/security-audit-skill/<repo-name>/run-<N>`, where `<N>` is the next unused integer. Use a directory inside the target only when the user explicitly selects it and the parent verifies that version control ignores the whole directory. Otherwise stop and request an external path.
 - **Source ref**: the reviewed commit and whether the worktree is dirty. Do not treat unreviewed generated or modified files as another revision.
+- **Validator platform**: both validator CLIs require Node.js to expose nonzero integer `fs.constants.O_NOFOLLOW` and `fs.constants.O_NONBLOCK`. Before reconnaissance, check both flags in the Node runtime that will run the validators. If Node or either flag is unavailable, stop setup and record the exact blocker; use a compatible environment to resume. Never fall back to an unprotected open.
 
 ### Write isolation
 
@@ -120,7 +121,7 @@ Profiles change breadth and redundancy, never the evidence bar. Do not scale awa
 
 The ledger makes spend countable: one unit is roughly one hunter assignment, and one surviving candidate is one or two verifier assignments depending on profile. When the user sets a budget — or the parent proposes one for a large target — record `budget` in `run-metadata.json` as a maximum number of agent invocations across all phases.
 
-Apply the strict budget gate before launching any reconnaissance agent. Reserve the four baseline reconnaissance calls, one final post-wave critic for `quick` or one post-wave plus one distinct final-clean critic for `standard`/`deep`, and at least one verifier call. Add focused reconnaissance only after repeating this gate for each extra call. If the requested budget cannot fund that minimum, launch no agent: ask for a larger budget, narrower scope, or different profile. If the request remains unchanged, set `run_status: "incomplete"` with `incomplete_reason: "budget_cannot_fund_reconnaissance_and_reserves"` and report that no audit pass ran.
+Apply the strict budget gate before launching any reconnaissance agent. Reserve the four baseline reconnaissance calls, one final post-wave critic for `quick` or one post-wave plus one distinct final-clean critic for `standard`/`deep`, at least one verifier call, and one hunter call when the run requires a hunter wave. Add focused reconnaissance only after repeating this gate for each extra call. If the requested budget cannot fund that minimum, launch no agent: ask for a larger budget, narrower scope, or different profile. If the request remains unchanged, set `run_status: "incomplete"` with `incomplete_reason: "budget_cannot_fund_reconnaissance_and_reserves"` and report that no audit pass ran.
 
 Spend it in this order:
 
@@ -173,10 +174,10 @@ In full audit mode, follow all six phases in order:
 2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](HUNTING.md), [ATTACK-CLASSES.md](ATTACK-CLASSES.md), and the selected domain companions.
 3. **Candidate validation** — consolidate fingerprints and give every candidate to a fresh source verifier as defined in [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md).
 4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with `report-schema.json` and `validate-findings.cjs`, and validate the coverage claim with `validate-coverage-ledger.cjs`.
-5. **Independent record verification** — use fresh agents to verify final source claims and reconcile corrections or state changes.
+5. **Independent record verification** — verify retained `confirmed` and `needs_validation` records and reconcile corrections or state changes. Retained Phase 3 rejections need no second verifier.
 6. **Target-neutral report** — derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the final records, with no live-probe instructions.
 
-Do not end the run before one of exactly two terminal states: (a) all Phase 6 artifacts are written and both validators pass, or (b) `run_status: "incomplete"` is recorded with its exact reason and the gap is disclosed in the report. Never stop mid-phase.
+Phase 5 does not set `run_status: "complete"`. Set it only after every ledger candidate has an independent final disposition, all required Phase 5 checks pass, all Phase 6 artifacts are written, and both validators pass on the final files. If a required write or validation fails and cannot be repaired, or the run is interrupted, record `run_status: "incomplete"` with the exact `incomplete_reason` and disclose the gap in `REPORT.md`. If the report also cannot be written, disclose that failure and the gap in the handoff.
 
 ## Anti-patterns
 

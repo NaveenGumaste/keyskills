@@ -573,6 +573,7 @@ function validateAttempts(value, unit, base, errors) {
   if (value.length > MAX_LIST_ITEMS) errors.push(`${base}.attempts: exceeds ${MAX_LIST_ITEMS} entries`);
 
   const priorOwners = new Set();
+  const priorProducers = new Set();
   const priorArtifacts = new Set();
   let previousWave = 0;
   value.slice(0, MAX_LIST_ITEMS).forEach((attempt, index) => {
@@ -613,14 +614,22 @@ function validateAttempts(value, unit, base, errors) {
     validateStateInvariants(attempt, attemptBase, errors);
 
     if (Array.isArray(attempt.local_checks)) {
-      attempt.local_checks.forEach((check, checkIndex) => {
+      const checks = attempt.local_checks.slice(0, MAX_LIST_ITEMS);
+      checks.forEach((check, checkIndex) => {
         if (!isObject(check)) return;
         if (priorOwners.has(check.agent_id)) {
           errors.push(`${attemptBase}.local_checks[${checkIndex}].agent_id: prior assignment owner evidence must remain in its earlier attempt`);
+        } else if (priorProducers.has(check.agent_id)) {
+          errors.push(`${attemptBase}.local_checks[${checkIndex}].agent_id: prior check producer evidence must remain in its earlier attempt`);
         }
         if (typeof check.artifact === "string" && priorArtifacts.has(check.artifact)) {
           errors.push(`${attemptBase}.local_checks[${checkIndex}].artifact: artifact from an earlier attempt cannot be reused`);
         }
+      });
+      // Only compare checks against evidence from earlier attempts.
+      checks.forEach((check) => {
+        if (!isObject(check)) return;
+        if (isSafeAgentId(check.agent_id)) priorProducers.add(check.agent_id);
         if (check.method === "local" && typeof check.artifact === "string") priorArtifacts.add(check.artifact);
       });
     }
@@ -631,10 +640,12 @@ function validateAttempts(value, unit, base, errors) {
     errors.push(`${base}.agent_id: current assignment owner must be fresh after reassignment`);
   }
   if (Array.isArray(unit.local_checks)) {
-    unit.local_checks.forEach((check, index) => {
+    unit.local_checks.slice(0, MAX_LIST_ITEMS).forEach((check, index) => {
       if (!isObject(check)) return;
       if (priorOwners.has(check.agent_id)) {
         errors.push(`${base}.local_checks[${index}].agent_id: prior assignment owner evidence must remain in its archived attempt`);
+      } else if (priorProducers.has(check.agent_id)) {
+        errors.push(`${base}.local_checks[${index}].agent_id: prior check producer evidence must remain in its archived attempt`);
       }
       if (typeof check.artifact === "string" && priorArtifacts.has(check.artifact)) {
         errors.push(`${base}.local_checks[${index}].artifact: artifact from an archived attempt cannot be reused`);
@@ -694,6 +705,7 @@ function collectUnitErrors(unit, index) {
   validateExcludedBlocks(unit.excluded_blocks, `${base}.excluded_blocks`, errors);
   if (Array.isArray(unit.selected_companion_blocks) && Array.isArray(unit.excluded_blocks)) {
     const selected = new Set(unit.selected_companion_blocks);
+    if (unit.ordinary_attack_class_block !== null) selected.add(unit.ordinary_attack_class_block);
     unit.excluded_blocks.forEach((entry, blockIndex) => {
       if (isObject(entry) && selected.has(entry.block)) {
         errors.push(`${base}.excluded_blocks[${blockIndex}].block: block is also selected`);

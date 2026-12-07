@@ -255,6 +255,11 @@ test("validates assignment block maps", () => {
   });
   assert(errorsFor([overlap]).some((error) => error.includes("also selected")));
 
+  const ordinaryOverlap = unit({
+    excluded_blocks: [{ block: "ATTACK-CLASSES.md#Access control", reason: "Claimed irrelevant." }],
+  });
+  assert(errorsFor([ordinaryOverlap]).some((error) => error.includes("also selected")));
+
   const noReason = unit({ excluded_blocks: [{ block: "AI-AND-LLM.md#Tool calls", reason: "" }] });
   assert(errorsFor([noReason]).some((error) => error.includes("reason")));
 });
@@ -422,6 +427,42 @@ test("archives prior evidence when a critic assigns a fresh owner", () => {
     local_checks: [sourceCheck("hunter-2", { reviewed_paths: ["src/authz.ts"] })],
   });
   assert.deepEqual(errorsFor([finalClosure]), []);
+});
+
+test("allows checks in one archived attempt to share a local artifact", () => {
+  const reassigned = unit({
+    attempts: [archivedAttempt({ local_checks: [localCheck(), localCheck("hunter-1", {
+      invariant: "The route resolves the resource before updating it.",
+    })] })],
+    wave: 2,
+    status: "in_progress",
+    agent_id: "hunter-2",
+  });
+  assert.deepEqual(errorsFor([reassigned]), []);
+});
+
+test("requires fresh check producers in live and archived attempts", () => {
+  const first = archivedAttempt({ local_checks: [sourceCheck("verifier-1")] });
+  const second = {
+    wave: 2,
+    agent_id: "hunter-2",
+    reviewed_paths: ["src/router.ts"],
+    local_checks: [sourceCheck("verifier-1")],
+  };
+  const live = unit({ attempts: [first], status: "covered", ...second });
+  assert(errorsFor([live]).some((error) => error.includes("prior check producer evidence must remain in its archived attempt")));
+  live.local_checks = [sourceCheck("verifier-2")];
+  assert.deepEqual(errorsFor([live]), []);
+
+  const later = unit({
+    attempts: [first, archivedAttempt(second)],
+    wave: 3,
+    status: "in_progress",
+    agent_id: "hunter-3",
+  });
+  assert(errorsFor([later]).some((error) => error.includes("prior check producer evidence must remain in its earlier attempt")));
+  later.attempts[1].local_checks = [sourceCheck("verifier-2")];
+  assert.deepEqual(errorsFor([later]), []);
 });
 
 test("preserves candidate provenance when reassignment must be deferred", () => {

@@ -67,7 +67,7 @@ An extension package gains host authority beyond its declared scope, a lower-tru
 ## Validation rules (apply before reporting ANY finding here)
 
 1. Name the lower-trust actor, controllable source/cache/artifact/metadata, consuming trusted job or updater, and resulting unauthorized publication, code inclusion, secret disclosure, or privileged execution.
-2. Prove artifact identity across the broken handoff. A different mutable name or unbound digest must reach a real consumer.
+2. When the finding involves an artifact handoff, prove which artifact the consumer receives and how its identity differs from the expected one. For command confusion without an artifact handoff, establish the command path and its result.
 3. Verify built-in package-manager, repository-host, registry, and signing defaults for the pinned version. Unknown hosted controls require `needs_validation`.
 4. Keep local validation bounded: use a harmless fixture repository, dummy credential marker, local registry/config, and non-production artifact namespace. Do not publish or alter a real release.
-5. Return `confirmed` only with a complete source-visible handoff and meaningful result. Return `needs_validation` with the precise branch, runner, registry, signing, or deployment fact an owner must observe.
+5. Return `confirmed` only with a complete source trace to a meaningful result. Return `needs_validation` with the precise branch, runner, registry, signing, or deployment fact an owner must observe.

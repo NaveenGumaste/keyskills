@@ -9,11 +9,11 @@ Use `MEMORY-SAFETY-AND-BINARY.md` for memory-integrity defects and `PROTOCOLS-RP
 ## Core discipline (include in every agent prompt for this domain)
 
 ```
-- Require an input-to-cost path, a missing effective bound, and impact on another user, shared service, safety function, or operator-owned spend. Self-limiting work in the requester's own process is not a service vulnerability.
+- Require an input-to-cost path and impact on another user, shared service, safety function, or operator-owned spend. Require a missing effective bound for resource exhaustion. Effective size or rate limits do not rule out a reachable fatal assertion or deadlock in a shared process. Self-limiting work in the requester's own process is not a service vulnerability.
 - A missing rate limit is not enough. Check body/message/file caps, concurrency, queues, deadlines, database constraints, upstream gateways, and per-tenant quotas before calling a path unbounded.
 - Do not run stress, saturation, or production tests. Use asymptotic analysis, small boundary fixtures, mocked paid calls, strict local resource limits, and deterministic cancellation tests.
 - State attacker cost, service work, persistence, scope, and recovery. One bounded input with superlinear or persistent shared effect is materially different from sustained volume.
-- Use `confirmed` for source-visible bounds failures demonstrated safely. Use `needs_validation` when upstream caps, deployed topology, autoscaling, paid quota, or recovery behavior is outside the repository.
+- Use `confirmed` for source-visible availability failures demonstrated safely. Use `needs_validation` when upstream caps, deployed topology, autoscaling, paid quota, or recovery behavior is outside the repository.
 ```
 
 ## Computational amplification attack classes (subagent_type: `general`)
@@ -25,7 +25,7 @@ Small accepted input drives catastrophic regex backtracking, nested parsing, rec
 Compressed, sparse, nested, aliased, or encoded input expands far beyond the checked transfer or file size. Verify limits after every expansion and across parser stages, including archives, images, fonts, structured documents, and protocol compression tables.
 
 **Database and downstream query amplification**
-A small request creates broad scans, pathological joins, fan-out, unbounded sort/aggregation, or many downstream calls because query depth, filter cardinality, pagination, or expansion fields are not bounded. Confirm authorization does not intentionally permit the same resource scope.
+A small request creates broad scans, pathological joins, fan-out, unbounded sort/aggregation, or many downstream calls because query depth, filter cardinality, pagination, or expansion fields are not bounded. Check authorization scope separately from resource bounds. Access to all records in a tenant can be authorized while the work needed to scan or process those records remains unbounded.
 
 ## Resource accumulation attack classes (subagent_type: `general`)
 
@@ -71,8 +71,8 @@ A restart, restore, fallback, or cleanup path rebuilds unbounded state, ignores 
 
 ## Validation rules (apply before reporting ANY finding here)
 
-1. Name untrusted input, requester work, service amplification or retained resource, shared blast radius, and recovery. Missing limits without concrete shared impact are hardening.
-2. Confirm no source-visible upstream, parser, queue, tenant, or framework bound prevents the path. Unknown deployed controls require `needs_validation`.
+1. Name untrusted input, requester work, the resulting service work or failure, shared blast radius, and recovery. Missing limits without concrete shared impact are hardening.
+2. For resource exhaustion, confirm that no effective upstream, parser, queue, tenant, or framework bound prevents exhaustion. For fatal errors or deadlocks, check whether effective controls prevent the failure or contain its impact. Unknown deployed controls that could change the result require `needs_validation`.
 3. For superlinear behavior, establish the accepted complexity and bounded local growth. For leaks, show repeatable retention after cleanup should occur. For fatal paths, identify process/supervisor isolation.
 4. Prioritize by low requester work, unauthenticated reachability, cross-tenant scope, persistence, and poor recovery; do not validate with availability impact.
 5. Return `confirmed` only with safe local proof and meaningful shared effect. Return `needs_validation` with the exact upstream limit, topology, quota, or recovery observation an owner must check.

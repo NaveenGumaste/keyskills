@@ -14,7 +14,7 @@
 
 - Select one web frontend at most. `frontend: none` requires Hono. A separate web app and Hono API use a workspace.
 - `self` requires Next.js or TanStack Start. The framework serves web pages and API in the same project. A standalone TanStack Router SPA needs either Hono or `backend: none`.
-- `backend: none` sets runtime, database, ORM, API, and auth to `none`. The frontend still uses its normal build toolchain.
+- `backend: none` sets database, ORM, API, and auth to `none`. Preserve any explicitly selected runtime supported by the frontend (such as `bun` for Next.js); use `none` when no runtime is selected.
 - `workers` requires Hono and permits SQLite or no database. Target a local Worker and local D1 when selected. Cloud deployment and resource creation need their own authorization.
 - Database and ORM are either both present or both `none`. The Better Auth recipe requires a supported database and Drizzle. Offer `auth: none` or a supported DB if asked for Better Auth with no database.
 - tRPC is supported here when a React web frontend is selected. For an API-only project use plain Hono or oRPC.

@@ -9,7 +9,7 @@ metadata:
 
 # Scaffold Apps
 
-Show the selected generator, destination, and app paths before generating. Create only the selected surfaces. Read the recipe for each selected surface and check its linked official docs against the versions you choose.
+Show the selected generator, destination, and app paths before generating. Create only the selected surfaces. Read the recipe for each selected surface and check its linked official docs against the versions you choose. Pass the resolved stack runtime to the Next.js recipe for command selection even when the backend is `none`. A generator-specific runtime value does not replace the resolved stack runtime.
 
 | Surface | Recipes |
 | --- | --- |
