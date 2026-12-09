@@ -88,7 +88,7 @@ A client source controls redirect or navigation without scheme and destination p
 
 1. Cite the source, sink, browser policy, affected origin/session, and observable mutation or disclosure.
 2. For prototype pollution, prove the recursive write and a security-relevant gadget. For DOM clobbering, prove the markup survives and the shadowed value is used.
-3. For service workers and storage, prove lifecycle reachability: show a reachable read by a different account, tenant, or later authorization state that lacks access to the data. This includes a worker serving one account's private response from a cache populated during normal use when another account requests the same URL.
+3. For service-worker and storage disclosure, prove lifecycle reachability: show a reachable read by a different account, tenant, or later authorization state that lacks access to the data. This includes a worker serving one account's private response from a cache populated during normal use when another account requests the same URL. For other service-worker and storage cases, including registration takeover and mutation, prove demonstrated execution or mutation in the affected origin or authorization state. Require an unauthorized data read only for disclosure.
 4. For messaging, CORS, WebSocket, and XS-Leaks, show exact origin/source validation and the protected state or action exposed. Confirm that CSP, COOP/CORP, cookies, and SameSite policy do not already block it.
 5. Return `confirmed` findings only with a complete client path and bounded local evidence. Return `needs_validation` with the precise deployed header, extension permission, browser version, or renderer behavior an owner must verify.
 
