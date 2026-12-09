@@ -9,12 +9,18 @@ Use alongside `ATTACK-CLASSES.md`. This file covers browser sources and sinks, o
 ## Core discipline (include in every agent prompt for this domain)
 
 ```
-- A client-side candidate needs a controllable source and an executing or disclosing sink. Name both and show attacker-influenced data reaching the sink.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7db6a2d6236ab2b936ec932e247f39640255c81e087896374f80ac009f5214b -->
+
+- Name both the source and sink and show the data reaching the sink. For execution or input-manipulation candidates, trace attacker-influenced data to the sink. For disclosure candidates, trace protected data from its source to a reader without authority to access it, even if the reader cannot control the source data.
 - The impact must reach a victim's session, another origin, or shared persistence. Self-injection and disclosure of the attacker's own data are not findings.
 - Framework escaping, browser same-origin policy, CSP, COOP/CORP, service-worker scope, and modern noopener defaults are real controls. Verify them before assigning impact.
 - Browser storage and caches are shared by origin and may outlive login state. Identify who writes, who reads, and which account, tenant, or worker lifecycle clears each record.
 - Use `confirmed` only for complete source evidence plus bounded local browser tests. Use `needs_validation` when renderer, extension permission, deployed header, or browser-policy behavior is required but unavailable.
 ```
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## DOM and object-state attack classes (subagent_type: `general`)
 
@@ -74,10 +80,16 @@ A client source controls redirect or navigation without scheme and destination p
 - Test account switch, logout, worker update, offline fallback, and stale-tab state with a local test origin and dummy accounts. Do not use production users, origins, or shared services.
 - For XS-Leaks, list only predicates proved by source and local browser behavior. Then identify the response headers or rendering choice that would remove the oracle.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d6e8562960faeb9835bd8ac7c2f0124a4622b5d7445b3282da0a36aa1175b18 -->
+
 ## Validation rules (apply before reporting ANY finding here)
 
 1. Cite the source, sink, browser policy, affected origin/session, and observable mutation or disclosure.
 2. For prototype pollution, prove the recursive write and a security-relevant gadget. For DOM clobbering, prove the markup survives and the shadowed value is used.
-3. For service workers and storage, prove lifecycle reachability: an attacker-controlled write or cache entry must reach a different account, tenant, or later authorization state.
+3. For service workers and storage, prove lifecycle reachability: show a reachable read by a different account, tenant, or later authorization state that lacks access to the data. This includes a worker serving one account's private response from a cache populated during normal use when another account requests the same URL.
 4. For messaging, CORS, WebSocket, and XS-Leaks, show exact origin/source validation and the protected state or action exposed. Confirm that CSP, COOP/CORP, cookies, and SameSite policy do not already block it.
 5. Return `confirmed` findings only with a complete client path and bounded local evidence. Return `needs_validation` with the precise deployed header, extension permission, browser version, or renderer behavior an owner must verify.
+
+<!-- /coderabbit-ai-generated:v1 -->

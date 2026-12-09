@@ -64,10 +64,16 @@ An extension package gains host authority beyond its declared scope, a lower-tru
 - Compare untrusted and protected workflow events side by side. Mark each persisted channel crossing between them and require an immutable identity plus producer trust.
 - Review revoked key, failed download, missing attestation, partial platform release, rollback, and registry outage paths. The failure policy is part of release integrity.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f11b9beccd4bd570baec24a6bf91081c9b5110f93db9d656dce85667ddb48d81 -->
+
 ## Validation rules (apply before reporting ANY finding here)
 
-1. Name the lower-trust actor, controllable source/cache/artifact/metadata, consuming trusted job or updater, and resulting unauthorized publication, code inclusion, secret disclosure, or privileged execution.
-2. When the finding involves an artifact handoff, prove which artifact the consumer receives and how its identity differs from the expected one. For command confusion without an artifact handoff, establish the command path and its result.
+1. For public artifact credential disclosure, identify the credential (without reproducing its value), the published artifact containing it, and the unauthorized external reader. This disclosure does not require a controllable build input or a trusted consumer. For other finding types, name the lower-trust actor, controllable source/cache/artifact/metadata, consuming trusted job or updater, and resulting unauthorized publication, code inclusion, secret disclosure, or privileged execution.
+2. When the finding involves an artifact handoff, prove which artifact the consumer receives, establish the producer's trust level, and verify the artifact's effect. Require an identity mismatch only for artifact substitution. A privileged job can cross a trust boundary by executing the intended artifact from an untrusted pull request job. For command confusion without an artifact handoff, establish the command path and its result.
 3. Verify built-in package-manager, repository-host, registry, and signing defaults for the pinned version. Unknown hosted controls require `needs_validation`.
 4. Keep local validation bounded: use a harmless fixture repository, dummy credential marker, local registry/config, and non-production artifact namespace. Do not publish or alter a real release.
 5. Return `confirmed` only with a complete source trace to a meaningful result. Return `needs_validation` with the precise branch, runner, registry, signing, or deployment fact an owner must observe.
+
+<!-- /coderabbit-ai-generated:v1 -->

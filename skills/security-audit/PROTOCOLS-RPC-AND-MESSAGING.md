@@ -72,10 +72,16 @@ Several consumers jointly implement one authorization or business transition, bu
 - Feed the same small fixture to every in-repo schema version or language binding. Test duplicate, missing, unknown, boundary, replayed, and reordered messages without producing load.
 - Compare normal, retry, dead-letter, replay, migration, reflection, stream, and gateway-transcoded routes. Security policy must survive transport changes.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64083fa528d7cfa3e1b9ec65af5a98084e111fd284024d23f94111c7dd638902 -->
+
 ## Validation rules (apply before reporting ANY finding here)
 
 1. Name the realistic producer or peer, accepted message, authenticated channel identity, affected principal/resource, and unauthorized mutation or disclosure.
-2. For disagreement claims, cite both parsers/consumers and the divergent decoded value. Safe rejection by either side prevents confirmation.
-3. For replay/order claims, establish actual delivery guarantees and reproduce the invariant failure with a bounded local/in-memory transport.
+2. For disagreement claims, cite both parsers or consumers and their divergent decoded values. Determine whether rejection prevents the affected consumer from performing the operation. A safe rejection by one subscriber does not prevent confirmation if an independent subscriber accepts the same message and performs the unauthorized operation.
+3. Confirm replay or ordering claims only after verifying the actual delivery guarantees and reproducing the invariant failure with a bounded local or in-memory transport. If the guarantee is unresolved, keep the source-grounded candidate as `needs_validation` and state which guarantee must be checked.
 4. For authorization and isolation, verify all interceptor, broker ACL, gateway, and consumer layers visible in source. External attachments make the candidate `needs_validation`.
 5. Return `confirmed` only with the complete message lifecycle and observed meaningful result. Return `needs_validation` with the exact broker, service identity, route, or delivery fact required.
+
+<!-- /coderabbit-ai-generated:v1 -->

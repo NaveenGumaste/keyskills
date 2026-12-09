@@ -58,7 +58,13 @@ Add focused reconnaissance agents for materially distinct deployment modes or su
 
 ## Prior-run input
 
-Before selecting work, the parent reads every available prior `coverage-ledger.json` and `findings.json` for the same repo:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cad55e3cd13f9dfec6d42501855229d15c1197fd2160a029b219e7be5640cae9 -->
+
+Before selecting work, the parent reads every available prior coverage ledger (including all partitions listed in its manifest, if present) and `findings.json` for the same repo:
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Compare the source locations, controls, conditions, and source-derived identity for every prior record and unit against the current source.
 - Carry an unchanged prior `confirmed` record into the current candidate set, with the same fingerprint, only when its relevant source, conditions, and qualifying evidence still apply. Link it to a current `planned` unit with `prior_status: "prior_confirmed_same_source"` and put only that root cause on the hunter exclusion list. The Phase 3 verifier that re-verifies the carried record becomes that unit's assignment owner; its source re-check is the unit's first check and moves the unit to `candidate` with the carried fingerprint.
@@ -89,7 +95,13 @@ Do not select a companion file merely because the language or dependency name ap
 
 ## Deterministic coverage ledger
 
-The parent writes `<output-dir>/coverage-ledger.json` as a top-level JSON array. Derive one unit for every material combination of entry surface, trust boundary, subsystem, and applicable ordinary or companion attack class at the granularity the run profile sets (`quick` uses one all-in-scope subsystem identity; `deep` adds lifecycle modes). For a scoped run, seed in-scope surfaces for assignment and retain discovered excluded surfaces as `out_of_scope` units so later full runs can turn them into current work.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04abf848d1032de8c2209e017207f5a248bf355c0f560d67b18fd145aa7b227d -->
+
+The parent writes `<output-dir>/coverage-ledger.json` as a top-level JSON array, or writes the partitioned ledger described below when the full array exceeds the validator's aggregate limits. Derive one unit for every material combination of entry surface, trust boundary, subsystem, and applicable ordinary or companion attack class at the granularity the run profile sets (`quick` uses one all-in-scope subsystem identity; `deep` adds lifecycle modes). For a scoped run, seed in-scope surfaces for assignment and retain discovered excluded surfaces as `out_of_scope` units so later full runs can turn them into current work.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Each dimension has a human label and a stable source-derived value in `canonical_refs`. Use the same canonical reference for the same source object across runs even if its display label changes. Suitable references include a repository-relative entry path plus exported scope, a route or message identity defined in source, the source control that defines a boundary, a repository package path, and the exact attack-class block reference. A block reference is `FILE.md#` plus the exact class name as written in bold or as a heading in that file — a stable identifier matched against the file text, not a rendered HTML anchor. For companion section blocks, use the heading text before any parenthetical qualifier (for example `Core discipline`). Do not derive references by lowercasing or slugging display labels.
 
@@ -153,4 +165,14 @@ Canonical agent IDs match `^[a-z0-9][a-z0-9_-]{0,63}$` and are not Windows devic
 
 The ledger is the coverage claim. An architecture summary, agent count, or generic "auth reviewed" sentence is not coverage evidence. Phase 2 closes units only from the paths and checks in a hunter's structured result.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:521759d1a22eb7db922e9d4a82886a60f399706554aa707f4f4616aa3e9c9805 -->
+
 Run `node <skill-dir>/validate-coverage-ledger.cjs <output-dir>/coverage-ledger.json` after seeding, after every parent update, and before Phase 6. The validator rejects input beyond 5 MiB, 64 nesting levels, 10,000 units, 1,000 entries in a nested collection, or 500,000 traversed values, and caps reported validation errors at 100. In practice the 5 MiB byte limit holds roughly 2,000-5,000 realistic units, so it binds before the 10,000-unit cap. Fix every error before assigning work or making a coverage claim.
+
+If a full ledger exceeds an aggregate limit, sort all required units by canonical coverage ID and split them at unit boundaries into bounded top-level arrays named `coverage-ledger-0001.json`, `coverage-ledger-0002.json`, and so on, in the output directory. List the current files in order in `coverage-ledger-manifest.json` as a JSON array of filenames; use that set in place of the single ledger file. Keep each unit whole, including its history, and keep all paths and evidence rules unchanged. Repartition if aggregate limits are exceeded after an update. A limit violation within one unit remains an error.
+
+At each validation checkpoint, run the same validator on every listed partition. Also verify that the combined IDs exactly match the required unit set from seeding and accepted updates: no missing or extra units, duplicate IDs, canonical ID collisions, or duplicate semantic tuples across partitions, and IDs remain globally sorted. Use the full validated set for assignments, critics, and reporting. If any partition is missing or invalid, or the set does not reconcile, stop before assigning work or claiming coverage.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -92,10 +92,16 @@ A device node, admin socket, helper, or management API validates shape but not t
 - Build a table for every parser or FFI boundary: accepted length/type, checked representation, allocation owner, consumer, thread, and teardown. Most native findings are one disagreement in that table.
 - Use existing corpora and small locally generated boundary fixtures. Save exact sanitizer/runtime output and the input property that triggers it; avoid large resource consumption and any live target.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54f9312278ebb772fdb67d05d679a4f7873af80097088e39c08c19ce1cf4608d -->
+
 ## Validation rules (apply before reporting ANY finding here)
 
 1. Establish a realistic untrusted entry and exact operation that violates a bounds, type, lifetime, ABI, concurrency, loader, or authority invariant.
 2. Classify the observable effect: invalid read, invalid write, stale alias, wrong object, uninitialized output, unauthorized image load, deadlock, or safe process termination. Do not claim a stronger effect than observed.
 3. Run the narrowest local harness, existing test, sanitizer, or fuzzer needed to reproduce the effect. Verify sanitizer coverage of the faulting operation and record architecture/build conditions.
-4. For concurrency, use a deterministic schedule or sanitizer trace. For binary loading, prove the checked identity differs from the mapped identity and name the lower-trust writer.
+4. For concurrency, use a deterministic schedule or sanitizer trace. For verification-to-map findings, prove that the checked identity differs from the mapped identity and name the lower-trust writer. For search-order findings, identify the image actually loaded, the path consulted by the loader, and who can write to that lower-trust path. A prior identity check is not required for search-order findings.
 5. Return `confirmed` findings only with exact input, source trace, and observed result. Return `needs_validation` for a specific unresolved reachability, ABI, build, deployment, or runtime fact and state the bounded check needed.
+
+<!-- /coderabbit-ai-generated:v1 -->

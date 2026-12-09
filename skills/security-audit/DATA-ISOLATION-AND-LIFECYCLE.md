@@ -75,10 +75,16 @@ Backup, undo, undelete, or replica recovery restores data, credentials, membersh
 - Compare two dummy tenants through the same local service methods, then repeat after ACL change, deletion, account switch, and restore. Do not use real user data.
 - Start at bypass clients, background jobs, migrations, global uniqueness, and cache keys. These paths commonly omit request-scoped identity that interactive endpoints carry.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b38766b5657338c9a4565f97c1847a30ba7964989b8201f61b4364198d4b4efc -->
+
 ## Validation rules (apply before reporting ANY finding here)
 
 1. Name attacker or lower-trust principal, protected data/state, affected owner/tenant, alternate copy or operation, and unauthorized disclosure or mutation.
 2. Cite both intended source-of-truth policy and the path that omits or disagrees with it. Confirm another layer does not enforce the same tenant/lifecycle condition.
-3. Use local dummy tenants and non-sensitive fixtures to prove cross-scope access or stale lifecycle behavior. Stop at the minimum observable record or operation.
-4. If external cache, object storage, replicas, analytics, backup, or retention policy is required, classify `needs_validation` and state the owner-observed check.
+3. For confirmed findings, use local dummy tenants and non-sensitive fixtures to prove cross-scope access or stale lifecycle behavior. Stop at the minimum observable record or operation.
+4. If the result depends on unavailable external cache behavior, object storage policy, replicas, analytics, backups, or retention policy, keep the source-grounded candidate as `needs_validation` and state the owner-observed check.
 5. Return `confirmed` only with complete lineage and concrete boundary impact. Return `needs_validation` with the exact unresolved storage, ACL, invalidation, retention, or restore fact.
+
+<!-- /coderabbit-ai-generated:v1 -->

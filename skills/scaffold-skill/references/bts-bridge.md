@@ -58,4 +58,10 @@ node.exe $cli create-json --json $payload
 
 ## Add
 
-Use `add-json` for an addon supported by `addInput`, such as Biome, if the project has `bts.jsonc` and its existing tooling permits that change. Pass `projectDir`, the requested `addons`, the existing `packageManager`, `install: false`, `disableAnalytics: true`, and `dryRun: true`. Verify the planned files and addon settings, then apply the same input with `dryRun: false`. The add command handles addons and workspace packages. If the schema lacks the requested stack field, use the manual extension path.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b1cfe6922d26217c53b1839bf2e9a521ac80fd9c2467887cddd85611f391ae9 -->
+
+Use `add-json` for an addon supported by `addInput`, such as Biome, if the project has `bts.jsonc` and its existing tooling permits that change. Pass `projectDir`, the requested `addons`, the existing `packageManager`, `install: false`, `disableAnalytics: true`, and `dryRun: true`. Verify the planned files and addon settings. Before applying with `dryRun: false`, record the exact value of any existing root `package.json` `scripts.check`. The Biome dry run does not show script changes. If that script exists, verify with the pinned CLI version in a disposable copy that it is preserved, use the manual extension path to preserve it, or obtain explicit approval for its replacement before applying. After applying, reread the root manifest and verify that `scripts.check` matches the original value or the approved replacement. Restore the original value if an unapproved change occurs and verify it again. The add command handles addons and workspace packages. If the schema lacks the requested stack field, use the manual extension path.
+
+<!-- /coderabbit-ai-generated:v1 -->

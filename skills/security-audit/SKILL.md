@@ -56,13 +56,19 @@ In full audit mode, resolve these values before reconnaissance:
 
 The parent creates and is the only writer of shared run files:
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c93d87cba4485705b8774a62f916f50696ffe4520ba172056c2cae69a6e273c8 -->
+
 - `run-metadata.json`
 - `architecture.md`
-- `coverage-ledger.json`
+- `coverage-ledger.json`, or the ledger manifest and partitions defined in `RECONNAISSANCE.md`
 - `findings.json`
 - `REPORT.md`
 - `FINDINGS-DETAIL.md`
 - `NEEDS-VALIDATION.md`
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Each hunter or verifier receives a unique root under `<output-dir>/agents/<agent-id>/`, with separate `scratch/` and `artifacts/` directories. Canonical agent IDs match `^[a-z0-9][a-z0-9_-]{0,63}$` and must not equal a Windows device name such as `con`, `prn`, `aux`, `nul`, `com1` through `com9`, or `lpt1` through `lpt9`. Lowercase IDs prevent case-fold collisions. The agent and every target-controlled process may write only to `scratch/`; retained `artifacts/` is parent-owned, is never exposed to the sandbox, and is writable only by trusted parent-side promotion code. Agents may not change shared files, target source, retained artifacts, or another agent's directory. Do not use `/tmp` or the host home directory as a writable fallback.
 
@@ -94,7 +100,11 @@ The coverage, prior-run, profile, and budget requirements in this section apply 
 
 No one pass is complete. Build a deterministic coverage plan before hunting and update it after every agent result. [RECONNAISSANCE.md](RECONNAISSANCE.md) defines the stable coverage units and [HUNTING.md](HUNTING.md) defines coverage-critic waves. The parent alone updates the ledger.
 
-If prior runs exist, read every compatible `coverage-ledger.json` and `findings.json` before planning the current run:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:082594ab02ad20848b5c7105f018618ec5f9f61a86e9f587ca8bc8846e723550 -->
+
+If prior runs exist, read every compatible coverage ledger (including its partitions, if present) and `findings.json` before planning the current run:
 
 1. Compare the relevant current source with each prior record and unit. A prior source ref alone is not evidence that a path is unchanged.
 2. Carry a prior `confirmed` record into the current candidate set only when its relevant source and conditions are unchanged and its evidence still meets the current contract. Link it to a current ledger unit seeded `planned`, preserve its fingerprint, exclude only that carried root cause from hunters, and send the carried record through the current final verification path; the Phase 3 verifier that re-checks it becomes that unit's assignment owner and moves it to `candidate`.
@@ -102,6 +112,10 @@ If prior runs exist, read every compatible `coverage-ledger.json` and `findings.
 4. Make prior `needs_validation`, `deferred`, `blocked`, `out_of_scope`, and any changed-source unit current work. A still-external `needs_validation` record may be carried only after the current source trace is checked and linked by fingerprint to a current `planned` unit whose verifier re-check supplies its owner and evidence; the record keeps the unresolved blocker. These prior states never suppress a current unit.
 5. A prior same-source covered unit may inform priority, but it remains visible in the current ledger. A prior `rejected` record suppresses only the unchanged failed claim, not coverage of its unit; changed evidence creates current work.
 6. Read the prior profile and scope. A prior `quick` or scoped ledger contributes only its recorded evidence and gaps, never an implied "rest is fine."
+
+A `planned` unit linked to a carried prior `confirmed` or `needs_validation` record is reserved for its current Phase 3 verifier. Exclude these units from Phase 2 hunter assignments, hunter budget deferrals, and the final-clean critic's gate for remaining `planned` work. Keep them visible in the ledger; the verifier owns the assignment and advances each to `candidate` with current evidence. Other `planned` units remain hunter-eligible.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 If no prior ledger exists, say so in the final coverage statement. Never imply that one run exhausts the target.
 
@@ -121,6 +135,10 @@ Profiles change breadth and redundancy, never the evidence bar. Do not scale awa
 
 The ledger makes spend countable: one unit is roughly one hunter assignment, and one surviving candidate is one or two verifier assignments depending on profile. When the user sets a budget — or the parent proposes one for a large target — record `budget` in `run-metadata.json` as a maximum number of agent invocations across all phases.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:70545d2feede5c83cef62c0b863d99492ceb51279b5ddc6c1fb5e377ad7f9ebd -->
+
 Apply the strict budget gate before launching any reconnaissance agent. Reserve the four baseline reconnaissance calls, one final post-wave critic for `quick` or one post-wave plus one distinct final-clean critic for `standard`/`deep`, at least one verifier call, and one hunter call when the run requires a hunter wave. Add focused reconnaissance only after repeating this gate for each extra call. If the requested budget cannot fund that minimum, launch no agent: ask for a larger budget, narrower scope, or different profile. If the request remains unchanged, set `run_status: "incomplete"` with `incomplete_reason: "budget_cannot_fund_reconnaissance_and_reserves"` and report that no audit pass ran.
 
 Spend it in this order:
@@ -128,11 +146,13 @@ Spend it in this order:
 1. Count reconnaissance, every post-wave critic, and the separate final-clean critic as agent invocations.
 2. **Reserve critics and validation before hunting.** For `quick`, reserve its one post-wave final critic. Before every `standard` or `deep` hunter wave, reserve one immediate post-wave critic plus one distinct final-clean critic. Also reserve verifier cost from the profile (about 1 or 2 agents per expected candidate; when in doubt reserve 30% of the balance after critic reservation). Never assign hunters into either reserve.
 3. Assign hunters to units in priority order until the hunting allowance is spent. Spend the reserved post-wave critic immediately after that wave; keep the final-clean and validation reserves intact.
-4. Before a later wave, reserve its new post-wave critic again. If the remaining budget cannot cover the required critic calls and validation reserve, launch no hunters from that wave, mark its planned units `deferred` with reason `budget_cannot_reserve_critics_and_validation`, and use the retained final-clean critic to record the resulting gap.
+4. Before a later wave, reserve its new post-wave critic again. If the remaining budget cannot cover the required critic calls and validation reserve, launch no hunters from that wave, mark its hunter-eligible planned units `deferred` with reason `budget_cannot_reserve_critics_and_validation`, and use the retained final-clean critic to record the resulting gap.
 
 Before wave 1, update the pre-recon estimate with seeded units, implied hunter count, mandatory critic calls, validation reserve, and whether the remaining budget covers the plan. If it clearly cannot, say so and propose either a tighter scope or a coarser profile instead of silently thinning evidence. If later facts consume the required final-critic reserve, launch no hunters, mark all planned work deferred, set the run incomplete with reason `critic_budget_exhausted`, and make no complete-coverage claim.
 
-A strict total-agent budget can still be exceeded by an unexpectedly large candidate set or by a material Phase 5 replacement that needs another independent verifier. If the remaining budget cannot validate every candidate, stop hunting, validate candidates in fingerprint order while the budget permits, and set `run_status: "incomplete"` plus `incomplete_reason: "validation_budget_exhausted"`. Keep each unvalidated fingerprint linked to a `candidate` ledger unit with that unresolved reason. Do not put an unvalidated candidate in `findings.json`, relabel it `needs_validation`, or report the run as complete. Phase 6 may produce a partial report only if its first section states that candidate validation is incomplete and lists the affected fingerprints and units. Never exceed a user-set strict budget silently.
+A strict total-agent budget can still be exceeded by an unexpectedly large candidate set or by a material Phase 5 replacement that needs another independent verifier. If the remaining budget cannot validate every candidate, stop hunting, validate candidates in fingerprint order while the budget permits, and set `run_status: "incomplete"` plus `incomplete_reason: "validation_budget_exhausted"`. Keep each unvalidated fingerprint linked to a live `candidate` unit or a reopened unit's archived `candidate` attempt and record that unresolved reason. For an archived candidate, use the parent bookkeeping in `HUNTING.md` and preserve the live coverage gap. If a carried prior candidate has not yet received its Phase 3 assignment, retain its fingerprint and unresolved reason in parent bookkeeping on the verifier-reserved `planned` unit until verification can supply the owner and evidence. Do not put an unvalidated candidate in `findings.json`, relabel it `needs_validation`, or report the run as complete. Phase 6 may produce a partial report only if its first section states that candidate validation is incomplete and lists the affected fingerprints and units. Never exceed a user-set strict budget silently.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Core principles
 
@@ -177,7 +197,13 @@ In full audit mode, follow all six phases in order:
 5. **Independent record verification** — verify retained `confirmed` and `needs_validation` records and reconcile corrections or state changes. Retained Phase 3 rejections need no second verifier.
 6. **Target-neutral report** — derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the final records, with no live-probe instructions.
 
-Phase 5 does not set `run_status: "complete"`. Set it only after every ledger candidate has an independent final disposition, all required Phase 5 checks pass, all Phase 6 artifacts are written, and both validators pass on the final files. If a required write or validation fails and cannot be repaired, or the run is interrupted, record `run_status: "incomplete"` with the exact `incomplete_reason` and disclose the gap in `REPORT.md`. If the report also cannot be written, disclose that failure and the gap in the handoff.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:00cc531bdbc9a1a0455c51e81ac1a8faf38d4f2fe3fac45ea832edd96f43e246 -->
+
+Phase 5 does not set `run_status: "complete"`. Set it only after every ledger candidate has an independent final disposition, all required Phase 5 checks pass, all Phase 6 artifacts are written, and both validators pass on the final files and any ledger partitions reconcile to the full required unit set. If a required write or validation fails and cannot be repaired, or the run is interrupted, record `run_status: "incomplete"` with the exact `incomplete_reason` and disclose the gap in `REPORT.md`. If the report also cannot be written, disclose that failure and the gap in the handoff.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Anti-patterns
 
